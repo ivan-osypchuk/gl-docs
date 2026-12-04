@@ -1,5 +1,7 @@
-# Publishes the two documentation sites with GitHub Pages.
+# Publishes the documentation sites with GitHub Pages.
 # The sites are stored as zip archives; this unpacks them into one folder.
+# The archives of the main branch go to the start of the site, the archives
+# of the branch v1.77 go to the folder v1.77.
 name: Publish docs
 
 on:
@@ -22,14 +24,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - name: Get the branch v1.77
+        uses: actions/checkout@v7
+        with:
+          ref: v1.77
+          path: _v177
       - name: Unpack the sites
         run: |
           mkdir _site
           for archive in *.zip; do unzip -q -o "$archive" -d _site; done
           cp index.html _site/index.html
+          mkdir _site/v1.77
+          for archive in _v177/*.zip; do unzip -q -o "$archive" -d _site/v1.77; done
+          cp _v177/index.html _site/v1.77/index.html
           touch _site/.nojekyll
           test -f _site/api-docs/index.html
           test -f _site/user-guide/index.html
+          test -f _site/v1.77/api-docs/index.html
+          test -f _site/v1.77/user-guide/index.html
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
